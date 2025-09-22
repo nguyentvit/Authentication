@@ -1,6 +1,6 @@
 ﻿using Application.Authentication.Commands.RefreshToken;
 
-namespace API.Endpoints.Identity
+namespace API.Endpoints.Authentication
 {
     public record RefreshTokenRequest(string RefreshToken);
     public class RefreshToken : ICarterModule

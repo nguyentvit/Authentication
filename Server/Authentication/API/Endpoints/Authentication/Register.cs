@@ -1,6 +1,6 @@
 ﻿using Application.Authentication.Commands.Register;
 
-namespace API.Endpoints.Identity
+namespace API.Endpoints.Authentication
 {
     public record RegisterRequest(string UserName, string Password, bool IsAdmin);
     public class Register : ICarterModule

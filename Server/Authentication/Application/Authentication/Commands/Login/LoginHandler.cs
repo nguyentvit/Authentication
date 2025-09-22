@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 
 namespace Application.Authentication.Commands.Login
 {
-    public class LoginHandler(UserManager<ApplicationUser> userManager, IConfiguration configuration) : ICommandHandler<LoginCommand, LoginResult>
+    public class LoginHandler(UserManager<ApplicationUser> userManager, IConfiguration configuration, IHttpClientFactory httpClientFactory) : ICommandHandler<LoginCommand, LoginResult>
     {
         public async Task<LoginResult> Handle(LoginCommand command, CancellationToken cancellationToken)
         {
@@ -14,19 +14,9 @@ namespace Application.Authentication.Commands.Login
             if (user == null)
                 throw new IdentityBadRequestException("Tài khoản hoặc mật khẩu không chính xác");
 
-            var url = "";
-            var environment = configuration["ASPNETCORE_ENVIRONMENT"];
+            var url = GetIdentityServerUrl(configuration);
 
-            if (environment == "Development")
-            {
-                url = "http://localhost:5180/";
-            }
-            else if (environment == "Production")
-            {
-
-            }
-
-            var client = new HttpClient();
+            var client = httpClientFactory.CreateClient();
             var token = new HttpRequestMessage(HttpMethod.Post, $"{url}connect/token")
             {
                 Content = new FormUrlEncodedContent(
@@ -46,8 +36,8 @@ namespace Application.Authentication.Commands.Login
                 throw new IdentityBadRequestException("Tài khoản hoặc mật khẩu không chính xác");
             }
 
-            var tokenContent = await tokenResponse.Content.ReadAsStringAsync();
-            var tokenResult = JsonConvert.DeserializeObject<TokenResult>(tokenContent) ?? throw new IdentityBadRequestException("Bad request");
+            var tokenContent = await tokenResponse.Content.ReadAsStringAsync(cancellationToken);
+            var tokenResult = JsonConvert.DeserializeObject<TokenResult>(tokenContent) ?? throw new InvalidOperationException();
             var roles = await userManager.GetRolesAsync(user);
 
             return new LoginResult(
@@ -58,6 +48,15 @@ namespace Application.Authentication.Commands.Login
                 IdToken: tokenResult.IdToken,
                 Role: roles.First()
             );
+        }
+        private static string GetIdentityServerUrl(IConfiguration configuration)
+        {
+            return configuration["ASPNETCORE_ENVIRONMENT"] switch
+            {
+                "Development" => "http://localhost:5180/",
+                "Production" => configuration["IdentityServer:Url"] ?? throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 }

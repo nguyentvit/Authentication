@@ -1,6 +1,6 @@
 ﻿using Application.Authentication.Commands.Login;
 
-namespace API.Endpoints.Identity
+namespace API.Endpoints.Authentication
 {
     public record LoginRequest(string UserName, string Password);
     public class Login : ICarterModule

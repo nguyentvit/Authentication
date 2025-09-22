@@ -1,8 +1,12 @@
+import { useContext } from "react";
+import { UserContext } from "../contexts/UserContext";
+
 export default function UserDashboard() {
+  const { user } = useContext(UserContext);
   return (
     <div>
-      <h1>User Dashboard</h1>
-      <p>Welcome to the admin dashboard!</p>
+      <h1>UserName: {user.userName} Id: {user.id}</h1>
+      <p>Welcome to the user dashboard!</p>
     </div>
   );
 }

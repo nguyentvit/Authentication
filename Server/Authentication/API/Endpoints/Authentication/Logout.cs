@@ -1,6 +1,6 @@
 ﻿using Application.Authentication.Commands.Logout;
 
-namespace API.Endpoints.Identity
+namespace API.Endpoints.Authentication
 {
     public record LogoutRequest(string RefreshToken);
     public class Logout : ICarterModule

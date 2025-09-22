@@ -1,25 +1,13 @@
-﻿using Application.Authentication.Exceptions;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 
 namespace Application.Authentication.Commands.Logout
 {
-    public class LogoutHandler(IConfiguration configuration) : ICommandHandler<LogoutCommand, LogoutResult>
+    public class LogoutHandler(IConfiguration configuration, IHttpClientFactory httpClientFactory) : ICommandHandler<LogoutCommand, LogoutResult>
     {
         public async Task<LogoutResult> Handle(LogoutCommand command, CancellationToken cancellationToken)
         {
-            var url = "";
-            var environment = configuration["ASPNETCORE_ENVIRONMENT"];
-            if (environment == "Development")
-            {
-                url = "http://localhost:5180/";
-            }
-
-            else if (environment == "Production")
-            {
-                var port = Environment.GetEnvironmentVariable("PORT") ?? "80";
-                url = $"http://identity.api:{port}/";
-            }
-            var client = new HttpClient();
+            var url = GetIdentityServerUrl(configuration);
+            var client = httpClientFactory.CreateClient();
 
             var token = new HttpRequestMessage(HttpMethod.Post, $"{url}connect/revocation")
             {
@@ -31,13 +19,22 @@ namespace Application.Authentication.Commands.Logout
                 ])
             };
 
-            var tokenResponse = await client.SendAsync(token);
+            var tokenResponse = await client.SendAsync(token, cancellationToken);
             if (!tokenResponse.IsSuccessStatusCode)
             {
-                throw new IdentityBadRequestException("Đăng xuất không thành công");
+                throw new InvalidOperationException();
             }
 
             return new LogoutResult(true);
+        }
+        private static string GetIdentityServerUrl(IConfiguration configuration)
+        {
+            return configuration["ASPNETCORE_ENVIRONMENT"] switch
+            {
+                "Development" => "http://localhost:5180/",
+                "Production" => configuration["IdentityServer:Url"] ?? throw new InvalidOperationException(),
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 }

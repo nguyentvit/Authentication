@@ -20,5 +20,7 @@ cdk.out
 /Server/Authentication/Infrastructure/bin
 /Server/Authentication/Infrastructure/obj
 /Server/Authentication/.vs
+/Server/Authentication/tests/Application.UnitTest/bin
+/Server/Authentication/tests/Application.UnitTest/obj
 
 /Client/Authentication/node_modules
