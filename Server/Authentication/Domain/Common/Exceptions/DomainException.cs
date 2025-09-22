@@ -1,0 +1,5 @@
+namespace Domain.Common.Exceptions;
+
+public class DomainException(string message) : Exception($"Domain Exception : \"{message}\" throws from Domain Layer.")
+{
+}
